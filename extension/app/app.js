@@ -110,10 +110,28 @@ let backend = null;
   } catch { $('stat').textContent = howTo; document.body.classList.add('nobackend') }
 })();
 
+// Panel hasil carian: butang besar untuk buka carian di setiap kedai (percuma, tiada API)
+const opened = new Set();
+function showPanel(q) {
+  if (!q) { $('spanel').innerHTML = ''; return }
+  const enc = encodeURIComponent(q);
+  $('spanel').innerHTML = `<div class="sp"><div class="sph"><div><b>Cari "${esc(q)}" di setiap kedai</b><span>Ketik kedai untuk buka hasil carian dalam tab baharu.</span></div><button type="button" class="ghost light" id="spX" aria-label="Tutup">✕</button></div>
+    <div class="spg">${Object.entries(P).map(([k, v]) => `<a class="spt${opened.has(k) ? ' done' : ''}" data-k="${k}" href="${esc(v.search + enc)}" target="_blank" rel="noopener" style="--pc:${COL[k]}"><i class="spi">${INI[k]}</i><span><b>${v.name}</b><small>${opened.has(k) ? '✓ Sudah dibuka' : 'Buka hasil ↗'}</small></span></a>`).join('')}</div>
+    <div class="spn"><b>Langkah seterusnya:</b> ${ext ? 'di tab kedai itu, klik ikon <b>BandingBeli</b> pada bar Chrome → <b>Tambah ke senarai</b>.' : 'di PC, klik ikon sambungan <b>BandingBeli</b> pada tab kedai itu. Di telefon, buka produk → <b>Kongsi → BandingBeli</b>, atau salin pautan dan tampal di <a href="#tambah">Tambah tawaran</a>.'} Harga akan muncul di bawah.</div></div>`;
+  $('spX').onclick = () => { $('spanel').innerHTML = ''; cfg.lastQ = ''; saveAll() };
+  cfg.lastQ = q; saveAll();
+}
+document.addEventListener('click', e => {
+  const t = e.target.closest('.spt'); if (!t) return;
+  opened.add(t.dataset.k); t.classList.add('done'); t.querySelector('small').textContent = '✓ Sudah dibuka';
+});
+
 $('sf').addEventListener('submit', async e => {
   e.preventDefault(); upLinks();
   const q = $('q').value.trim(); if (q.length < 2) { $('stat').textContent = 'Taip sekurang-kurangnya 2 huruf.'; return }
-  if (!backend) { $('stat').textContent = howTo; $('lnk-' + (cfg.on[0] || 'shopee')).focus(); return }
+  showPanel(q); $('q').blur();
+  setTimeout(() => $('spanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
+  if (!backend) return;
   const plats = cfg.on.filter(p => backend.sources[p]);
   $('go').disabled = true; $('stat').textContent = `Mencari "${q}"…`;
   try {
@@ -381,3 +399,4 @@ $('cp').addEventListener('click', async () => {
 });
 render();
 setTimeout(() => document.body.classList.remove('first'), 600);
+if (cfg.lastQ) { $('q').value = cfg.lastQ; upLinks(); showPanel(cfg.lastQ) }
