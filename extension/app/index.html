@@ -1,0 +1,281 @@
+<!DOCTYPE html>
+<html lang="ms">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>BandingBeli</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#2a1638">
+<link rel="icon" href="icon.svg" type="image/svg+xml">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kawan membeli-belah yang bijak — ceria, jelas, terus kepada harga.
+   IDEA: tanda harga & tiket jualan pasar — setiap tawaran ialah tag harga bertebuk.
+   PICTURE: tiket "Cadangan" besar dengan gelang skor, diikuti kad produk bergambar.
+   COLOUR+TYPE: plum #2a1638 (dominan), tangerine #ff5a1f (aksen), putih kapas; Plus Jakarta Sans.
+   LAYOUT: kepala plum dengan carian pil → tiket keputusan → kad tawaran → tambah → tetapan. */
+:root{color-scheme:light dark;
+--bg:light-dark(#fff6f0,#140d18);--pan:light-dark(#ffffff,#21172a);--ink:light-dark(#1d1424,#f6eef8);--mute:light-dark(#6e6275,#b4a7bb);
+--line:light-dark(#f0e2da,#362a40);--plum:#2a1638;--tan:#ff5a1f;--tan-ink:light-dark(#d9430c,#ff7a45);--tan-soft:light-dark(#ffe6da,#3a1f22);
+--ok:light-dark(#0f9a4a,#4fd98a);--wa:light-dark(#c98500,#ffc23d);--ri:light-dark(#e0303a,#ff6b72);
+--sh:0 1px 2px rgba(42,22,56,.06),0 8px 24px -12px rgba(42,22,56,.22);--r:18px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Plus Jakarta Sans",system-ui,sans-serif;overflow-x:clip;-webkit-tap-highlight-color:transparent}
+.band{padding:clamp(20px,4vw,48px) max(4.5vw,16px)}.wrap{max-width:1180px;margin:0 auto}
+h1,h2,h3{font-weight:800;line-height:1.08;text-wrap:balance;margin:0;letter-spacing:-.01em}h2{font-size:clamp(22px,3vw,30px)}
+button,input,select,textarea{font:inherit;font-size:16px}
+button{min-height:44px;border:0;border-radius:999px;background:var(--ink);color:var(--bg);padding:0 18px;font-weight:700;cursor:pointer;transition:transform .12s,background .2s}
+button:active{transform:scale(.97)}button.ghost{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}button.ghost:hover{box-shadow:inset 0 0 0 1.5px var(--mute)}
+button.hot{background:var(--tan);color:#fff}button:disabled{opacity:.5;cursor:wait}
+:focus-visible{outline:3px solid var(--tan);outline-offset:2px}
+input,select,textarea{min-height:46px;width:100%;border:1.5px solid var(--line);background:var(--pan);color:var(--ink);padding:10px 14px;border-radius:12px}
+textarea{resize:vertical;line-height:1.45}
+label{font-size:14px;font-weight:500;color:var(--mute);display:block;margin-bottom:6px}
+.note{font-size:13px;color:var(--mute)}
+.dot{display:inline-block;width:10px;height:10px;border-radius:50%;flex:none}.row{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px;align-items:center}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body class="first">
+
+<style>
+.top{background:var(--plum);color:#fff;position:relative;overflow:hidden;padding-top:clamp(22px,4vw,40px);padding-bottom:clamp(64px,9vw,92px);text-align:center}
+.top::before{content:"";position:absolute;left:50%;top:-260px;width:620px;height:420px;transform:translateX(-50%);border-radius:50%;background:radial-gradient(closest-side,rgba(255,90,31,.45),transparent);pointer-events:none}
+.top .wrap{position:relative;max-width:760px;display:flex;flex-direction:column;align-items:center}
+.brand{display:flex;align-items:center;gap:10px}
+.logo{width:40px;height:40px;border-radius:12px;background:var(--tan);display:grid;place-items:center;box-shadow:0 6px 18px -6px rgba(255,90,31,.8)}
+.top h1{font-size:clamp(28px,5vw,40px)}
+.tagl{margin:8px 0 20px;color:#d9c8e2;font-size:clamp(15px,1.9vw,17px)}
+.srch{display:flex;gap:6px;background:#fff;border-radius:999px;padding:6px;box-shadow:0 14px 34px -14px rgba(0,0,0,.6);width:100%}
+.srch input{flex:1;border:0;background:transparent;color:#1d1424;min-height:46px;border-radius:999px;padding:0 8px 0 14px}
+.srch input:focus-visible{outline:0}.srch:focus-within{box-shadow:0 0 0 3px var(--tan),0 14px 34px -14px rgba(0,0,0,.6)}
+.srch .si{display:grid;place-items:center;padding-left:12px;color:#8a7d92}
+.srch button{background:var(--tan);color:#fff;padding:0 24px}
+.chips{display:flex;gap:8px;margin-top:16px;justify-content:center;flex-wrap:wrap}
+.chip{display:inline-flex;align-items:center;gap:7px;min-height:40px;padding:0 14px;border-radius:999px;background:rgba(255,255,255,.08);box-shadow:inset 0 0 0 1px rgba(255,255,255,.16);font-weight:700;font-size:14px;color:#fff;text-decoration:none;transition:background .15s}
+.chip:hover{background:rgba(255,255,255,.18)}.chip svg{opacity:.6}
+.chipw{display:inline-flex;align-items:center;gap:4px}.chipw input{width:16px;min-height:16px;accent-color:var(--tan);margin:0}
+.chip small{font-weight:500;opacity:.7;font-size:12px}
+body.nobackend .chipw input,body.nobackend .chip small{display:none}
+.hint{margin:14px 0 0;font-size:13.5px;color:#cbb9d6;display:flex;gap:6px 10px;flex-wrap:wrap;justify-content:center;align-items:center}
+.hint a{color:#fff;font-weight:700;text-underline-offset:3px}
+#stat:empty{display:none}
+@media(max-width:520px){.chips{flex-wrap:nowrap;overflow-x:auto;justify-content:flex-start;width:calc(100% + 32px);margin-left:-16px;margin-right:-16px;padding:0 16px 4px;scrollbar-width:none}.chips::-webkit-scrollbar{display:none}.chipw{flex:none}.srch button{padding:0 18px}}
+</style>
+<header class="band top"><div class="wrap">
+  <div class="brand"><div class="logo" aria-hidden="true"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M3 12V4h8l10 10-8 8L3 12z"/><circle cx="7.5" cy="8.5" r="1.5" fill="#fff"/></svg></div><h1>BandingBeli</h1></div>
+  <p class="tagl">Bandingkan harga 7 kedai online dalam RM, berserta skor kepercayaan.</p>
+  <form class="srch" id="sf" role="search"><span class="si" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></span><input id="q" placeholder="Cari barang, cth: fon telinga TWS" aria-label="Nama barang" autocomplete="off" enterkeyhint="search"><button id="go">Cari</button></form>
+  <nav class="chips" id="chips" aria-label="Buka carian di platform"></nav>
+  <p class="hint"><span id="stat" role="status">Ketik kedai untuk buka carian.</span><a href="#cara" id="howLink">Cara guna</a></p>
+</div></header>
+
+<style>
+.res{margin-top:calc(-1 * clamp(44px,7vw,72px));padding-top:0;padding-bottom:4px}
+.ticket{display:grid;grid-template-columns:1.35fr 1fr;gap:14px}
+@media(max-width:760px){.ticket{grid-template-columns:1fr}}
+.tag{position:relative;background:var(--pan);border-radius:var(--r);box-shadow:var(--sh);padding:18px 20px;overflow:hidden}
+.tag::after{content:"";position:absolute;right:18px;top:18px;width:12px;height:12px;border-radius:50%;background:var(--bg);box-shadow:inset 0 1px 2px rgba(0,0,0,.15)}
+.tag b{display:block;font-size:13px;font-weight:700;color:var(--mute);margin-bottom:4px}
+.tag .pr{display:block;font-size:clamp(28px,4.4vw,38px);font-weight:800;letter-spacing:-.02em;line-height:1.05;white-space:nowrap}
+.tag .ti{display:block;margin-top:6px;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.tag .sc{display:inline-flex;gap:6px;align-items:center;margin-top:10px;font-size:13px;font-weight:700}
+.tag.hero{background:linear-gradient(135deg,#ff6a2c,#e8430f);color:#fff;grid-row:span 2;padding:16px;display:grid;grid-template-columns:minmax(0,.9fr) minmax(0,1.1fr);gap:18px;align-items:stretch;min-height:230px}
+.tag.hero::after{background:var(--bg)}
+@media(max-width:560px){.tag.hero{grid-template-columns:1fr}.hthumb{aspect-ratio:16/10}}
+.hthumb{border-radius:14px;overflow:hidden;display:grid;place-items:center;min-height:150px;box-shadow:0 10px 24px -14px rgba(0,0,0,.6)}
+.hthumb img{width:100%;height:100%;object-fit:cover}
+.hbody{display:flex;flex-direction:column;justify-content:space-between;padding:6px 6px 4px 0;gap:10px}
+.tag.hero b{color:#ffe3d6}.tag.hero .pr{font-size:clamp(38px,6vw,56px)}.tag.hero .ti{font-weight:600}
+.tag.hero .big{display:flex;align-items:flex-end;justify-content:space-between;gap:12px}
+.hst{display:flex;align-items:center;gap:6px;font-size:13px;font-weight:700;margin-top:6px;color:#fff}.hst .stars{--on:#fff;--off:rgba(255,255,255,.35)}
+.tag.mini{display:flex;gap:14px;align-items:center}
+.mthumb{flex:none;width:72px;height:72px;border-radius:14px;overflow:hidden;display:grid;place-items:center}.mthumb img{width:100%;height:100%;object-fit:cover}
+.ini{font-weight:800;font-size:26px;color:#fff}.ini.big{font-size:46px;opacity:.95}
+.stack2{display:grid;gap:14px}
+#verdict{font-size:15px;font-weight:700;color:var(--mute);margin:22px 0 4px}
+.hero .pill{background:#fff;color:#c2370a;margin-top:8px}
+#sample{margin:0 0 10px}
+</style>
+<section class="band res" aria-labelledby="verdict"><div class="wrap">
+  <div class="ticket" id="picks"></div>
+  <h2 id="verdict">Lejar perbandingan</h2>
+  <p class="note" id="sample" hidden>Ini contoh (2–3 kedai setiap platform) — cari barang atau kongsi pautan untuk mula.</p>
+</div></section>
+
+<style>
+.res2{padding-top:10px}
+.bar2{display:flex;gap:10px;align-items:center;justify-content:space-between;flex-wrap:wrap;margin-bottom:12px}
+.seg{display:flex;gap:6px;overflow-x:auto;scrollbar-width:none;padding:2px}.seg::-webkit-scrollbar{display:none}
+.seg button{flex:none;display:inline-flex;align-items:center;gap:6px;min-height:38px;font-size:14px;padding:0 14px;background:var(--pan);color:var(--ink);box-shadow:inset 0 0 0 1.5px var(--line)}
+.seg button[aria-pressed=true]{background:var(--ink);color:var(--bg);box-shadow:none}
+.errs{margin:0 0 12px;padding:0;list-style:none;font-size:14px}.errs li{background:var(--tan-soft);border-radius:12px;padding:8px 12px;margin-bottom:6px}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,290px),1fr));gap:16px}
+.card{background:var(--pan);border-radius:var(--r);box-shadow:var(--sh);display:flex;flex-direction:column;overflow:hidden;position:relative}
+body.first .card{animation:pop .25s ease-out both}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}}
+.card.rec{box-shadow:0 0 0 2.5px var(--tan),var(--sh)}
+.media{position:relative;aspect-ratio:4/3;background:linear-gradient(135deg,var(--pc),color-mix(in srgb,var(--pc) 60%,#000));display:grid;place-items:center;overflow:hidden}
+.media .ini.big{font-size:64px}
+@media(max-width:560px){.media{aspect-ratio:16/10}}
+.media img{width:100%;height:100%;object-fit:cover;transition:transform .35s}.card:hover .media img{transform:scale(1.04)}
+.badge{position:absolute;left:10px;top:10px;display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.94);color:#1d1424;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px}
+.ribbon{position:absolute;right:10px;top:10px;background:var(--tan);color:#fff;font-size:12px;font-weight:800;padding:4px 10px;border-radius:999px;box-shadow:0 4px 12px -4px rgba(255,90,31,.8)}
+.srcb{position:absolute;left:10px;bottom:10px;font-size:11px;font-weight:700;background:rgba(29,20,36,.7);color:#fff;padding:2px 8px;border-radius:999px}
+.media .ring{position:absolute;right:10px;bottom:10px;z-index:2;width:60px;height:60px;border:3px solid var(--pan);box-shadow:0 6px 16px -6px rgba(0,0,0,.5)}
+.media .ring span{width:44px;height:44px}
+.ring{--v:50;--c:var(--wa);flex:none;width:56px;height:56px;border-radius:50%;background:conic-gradient(var(--c) calc(var(--v)*1%),var(--line) 0);display:grid;place-items:center}
+.ring span{width:44px;height:44px;border-radius:50%;background:var(--pan);display:grid;place-items:center;font-weight:800;font-size:16px;color:var(--ink)}
+.body{padding:14px 16px 14px;display:flex;flex-direction:column;gap:8px;flex:1}
+.ttl{font-size:16px;font-weight:700;line-height:1.35;margin:0;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+.ttl a{color:inherit;text-decoration:none}.ttl a:hover{text-decoration:underline}
+.shop{font-size:13px;color:var(--mute);display:flex;gap:6px;align-items:center}
+.mall{font-size:11px;font-weight:800;color:#fff;background:var(--plum);padding:1px 7px;border-radius:6px}.mall.pref{background:var(--tan)}
+.stars{--p:80%;--on:#ffb400;--off:var(--line);font-size:14px;letter-spacing:1px;background:linear-gradient(90deg,var(--on) var(--p),var(--off) 0);-webkit-background-clip:text;background-clip:text;color:transparent;line-height:1}
+.rate{display:flex;flex-wrap:wrap;align-items:center;gap:4px 8px;font-size:13px;color:var(--mute)}.rate b{color:var(--ink)}.norate{font-style:italic}
+.price{display:flex;align-items:baseline;gap:8px;flex-wrap:wrap}
+.price .t{font-size:24px;font-weight:800;letter-spacing:-.02em;color:var(--tan-ink);white-space:nowrap}.price .o{font-size:12px;color:var(--mute)}
+.trust{background:var(--bg);border-radius:12px;padding:8px 10px;display:flex;flex-wrap:wrap;gap:4px 8px;align-items:center}
+.pill{display:inline-block;font-size:11.5px;font-weight:800;padding:2px 9px;border-radius:999px;color:#fff;letter-spacing:.01em}
+.pill.ok{background:var(--ok)}.pill.wa{background:var(--wa);color:#2a1a00}.pill.ri{background:var(--ri)}
+.why{font-size:12.5px;color:var(--mute);line-height:1.4;margin:0}.warn{flex-basis:100%;font-size:12.5px;color:var(--ri);font-weight:600;line-height:1.4}
+.rev{border-top:1.5px dashed var(--line);margin-top:2px;background:none;box-shadow:none;border-radius:0}
+.rev summary{min-height:40px;padding:0;font-size:14px;font-weight:700}.rev summary span{background:var(--tan-soft);color:var(--tan-ink);font-size:12px;padding:0 8px;border-radius:999px;margin-left:6px}
+.rev ul{list-style:none;margin:0 0 4px;padding:0;display:grid;gap:8px}
+.rev li{background:var(--bg);border-radius:12px;padding:8px 10px}.rev li p{margin:2px 0 0;font-size:14px;line-height:1.45}.rev li small{color:var(--mute);font-size:12px}
+.norev{font-size:12.5px;color:var(--mute);margin:0;border-top:1.5px dashed var(--line);padding-top:8px}
+.acts{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:auto;padding-top:4px}
+.acts span{display:flex;gap:6px}.acts button{min-height:36px;font-size:13px;padding:0 12px}
+.go{font-size:13px;font-weight:700;color:var(--tan-ink);text-decoration:none;min-height:36px;display:inline-flex;align-items:center}
+.go:hover{text-decoration:underline}
+.view{background:var(--pan);border-radius:999px;padding:4px;box-shadow:inset 0 0 0 1.5px var(--line)}.view button{box-shadow:none;background:transparent}.view button[aria-pressed=true]{background:var(--tan);color:#fff}
+.bar2 #flt{order:3;flex-basis:100%}
+.grp .badge{display:none}
+.swipe{display:none;font-size:12.5px;color:var(--mute);margin:-6px 0 8px}@media(max-width:640px){.swipe{display:block}}
+.groups{display:grid;gap:22px}
+.grp{background:color-mix(in srgb,var(--pc) 7%,var(--pan));border-radius:calc(var(--r) + 6px);padding:16px;border-top:5px solid var(--pc)}
+.gh{display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap;margin-bottom:14px}
+.gt{display:flex;align-items:center;gap:10px;flex-wrap:wrap}.gt h3{font-size:21px}.gt .dot{width:14px;height:14px}
+.gb{font-size:13.5px;background:var(--pan);padding:6px 12px;border-radius:999px;box-shadow:var(--sh)}
+.grow{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:14px}
+@media(max-width:640px){.grow{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:12px;margin:0 -16px;padding:4px 16px 10px;scrollbar-width:none}.grow::-webkit-scrollbar{display:none}.grow>.card{flex:0 0 84%;scroll-snap-align:center}}
+.more{margin-top:12px;width:100%;background:var(--pan)}
+.ribbon.alt{background:var(--plum)}
+.grp-f{margin-bottom:10px;align-items:center}.grp-f .note{flex:none;font-weight:700;margin-right:2px}
+.grp-f button small{font-weight:500;opacity:.7}
+.gchip{align-self:flex-start;font-size:12px;font-weight:700;color:var(--plum);background:color-mix(in srgb,var(--plum) 10%,var(--pan));padding:2px 10px;border-radius:999px}
+:root[data-theme=dark] .gchip{color:#e9dcef}@media(prefers-color-scheme:dark){:root:not([data-theme=light]) .gchip{color:#e9dcef}}
+.card.picked{box-shadow:0 0 0 3px var(--plum),var(--sh)}
+:root[data-theme=dark] .card.picked{box-shadow:0 0 0 3px #b9a2d6,var(--sh)}
+.tick[aria-pressed=true]{background:var(--plum);color:#fff;box-shadow:none}
+.selbar{position:fixed;left:50%;bottom:max(14px,env(safe-area-inset-bottom));transform:translateX(-50%);width:min(760px,calc(100% - 24px));z-index:20;background:var(--plum);color:#fff;border-radius:20px;padding:10px;box-shadow:0 18px 40px -12px rgba(0,0,0,.55);animation:pop .2s ease-out}
+.selbar form{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.selN{font-weight:800;font-size:14px;padding:0 6px}
+.selbar input{flex:1 1 180px;min-height:42px;border-radius:999px;border:0;background:#fff;color:#1d1424}
+.selbar .ghost{color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.35)}
+.sortw{display:flex;align-items:center;gap:8px}.sortw label{margin:0;white-space:nowrap}
+.sortw select{min-height:38px;padding:4px 34px 4px 12px;border-radius:999px;font-size:14px;width:auto}
+.empty{grid-column:1/-1;padding:36px 20px;text-align:center;color:var(--mute);background:var(--pan);border-radius:var(--r);border:2px dashed var(--line)}
+.dlg{background:var(--pan);border-radius:var(--r);box-shadow:var(--sh);padding:16px;margin-top:12px;display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+</style>
+<section class="band res2"><div class="wrap">
+  <ul class="errs" id="errs"></ul>
+  <div class="seg grp-f" id="grp" role="group" aria-label="Tapis ikut produk" hidden></div>
+  <div class="bar2"><div class="seg view" id="view" role="group" aria-label="Paparan"><button type="button" data-v="platform" aria-pressed="true">Ikut platform</button><button type="button" data-v="all" aria-pressed="false">Semua kedai</button></div><div class="seg" id="flt" role="group" aria-label="Tapis tawaran"></div><div class="sortw"><span class="note" id="cnt"></span><label for="sort" class="note">Susun</label><select id="sort"><option value="harga">Harga terendah</option><option value="cadangan">Cadangan</option><option value="skor">Paling dipercayai</option><option value="ulasan">Paling banyak ulasan</option></select></div></div>
+  <div class="cards" id="tb"></div>
+  <div class="row"><button type="button" class="ghost" id="cp">Salin ringkasan</button><button type="button" class="ghost" id="clr">Kosongkan</button><span class="note" id="msg" role="status"></span></div>
+  <div id="dlg"></div>
+  <datalist id="grpList"></datalist>
+  <div class="selbar" id="selbar" hidden><form id="selForm"><span id="selN" class="selN"></span>
+    <input id="selName" list="grpList" placeholder="Nama produk, cth: TWS Pro 5" aria-label="Nama produk sama" maxlength="60" autocomplete="off">
+    <button class="hot">Tanda sebagai produk sama</button><button type="button" class="ghost" id="selUn" hidden>Buang tanda</button><button type="button" class="ghost" id="selX" aria-label="Batal pilihan">✕</button></form></div>
+</div></section>
+
+<style>
+.add{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr));gap:14px;margin-top:16px}
+.box{background:var(--pan);border-radius:var(--r);box-shadow:var(--sh);padding:18px}
+.box h3{font-size:17px;margin-bottom:4px}.box p{margin:0 0 10px;font-size:14px;color:var(--mute)}
+.ic{width:36px;height:36px;border-radius:12px;background:var(--tan-soft);color:var(--tan-ink);display:grid;place-items:center;margin-bottom:10px}
+details{margin-top:14px;background:var(--pan);border-radius:var(--r);box-shadow:var(--sh)}
+details summary{cursor:pointer;font-weight:800;font-size:17px;min-height:56px;display:flex;align-items:center;padding:0 18px;list-style:none}
+details summary::after{content:"+";margin-left:auto;font-size:24px;color:var(--tan)}details[open] summary::after{content:"–"}
+details summary::-webkit-details-marker{display:none}
+.form{padding:0 18px 18px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,180px),1fr));gap:12px 14px}
+.wide{grid-column:span 2}@media(max-width:420px){.wide{grid-column:auto}}
+.imgprev{display:flex;gap:10px;align-items:center;margin-top:8px}.imgprev img{width:84px;height:84px;object-fit:cover;border-radius:12px}
+input[type=file]{padding:9px}
+.chk{display:flex;align-items:center;gap:10px;min-height:44px;color:var(--ink);font-size:15px;margin:0}.chk input{width:22px;min-height:22px;accent-color:var(--tan)}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <h2>Tambah tawaran</h2>
+  <div class="add">
+    <div class="box"><div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><path d="M10 14a4 4 0 0 0 5.7 0l3-3a4 4 0 0 0-5.7-5.7l-1 1"/><path d="M14 10a4 4 0 0 0-5.7 0l-3 3a4 4 0 0 0 5.7 5.7l1-1"/></svg></div>
+      <h3>Tampal pautan</h3><p>Tekan Kongsi dalam app Shopee, Lazada, Temu, Taobao atau PDD, salin, dan tampal di sini.</p>
+      <label for="pasteLink" class="note" style="position:absolute;left:-9999px">Pautan atau teks kongsi</label>
+      <textarea id="pasteLink" rows="3" placeholder="Check out Earbuds X for RM12.90 https://shp.ee/abc123"></textarea>
+      <div class="row"><button type="button" class="hot" id="fillBtn">Isi borang</button><span class="note" id="fillMsg" role="status"></span></div></div>
+    <div class="box"><div class="ic" aria-hidden="true"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m0 0 4-4m-4 4-4-4"/><path d="M4 17v2a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-2"/></svg></div>
+      <h3>Import dari sambungan Chrome</h3><p>Di PC, tekan "Salin data" pada sambungan BandingBeli dan tampal di sini.</p>
+      <label for="pasteJson" class="note" style="position:absolute;left:-9999px">Data dari sambungan</label>
+      <textarea id="pasteJson" rows="3" placeholder='[{"platform":"lazada","title":"…","price":79}]'></textarea>
+      <div class="row"><button type="button" id="impBtn">Import</button><span class="note" id="impMsg" role="status"></span></div></div>
+  </div>
+  <details id="mform"><summary id="ftitle">Tambah sebut harga secara manual</summary>
+  <form class="form" id="of">
+    <div class="grid">
+      <div><label for="pf">Platform</label><select id="pf"></select></div>
+      <div class="wide"><label for="tf">Nama barang / kedai</label><input id="tf" required placeholder="cth: TWS Pro 5 — Kedai AudioMY"></div>
+      <div><label for="lf">Pautan (pilihan)</label><input id="lf" type="url" placeholder="https://"></div>
+      <div><label for="prf" id="prl">Harga (RM)</label><input id="prf" type="number" step="0.01" min="0" required inputmode="decimal"></div>
+      <div><label for="dsf">Voucher / diskaun (RM)</label><input id="dsf" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div>
+      <div><label for="gpf">Produk sama (kumpulan)</label><input id="gpf" list="grpList" placeholder="cth: TWS Pro 5" maxlength="60" autocomplete="off"></div>
+      <div><label for="shf">Kos pos ke Malaysia (RM)</label><input id="shf" type="number" step="0.01" min="0" value="0" inputmode="decimal"></div>
+      <div><label for="stf">Jenis kedai</label><select id="stf"><option value="mall">Rasmi / Mall / Flagship</option><option value="pref">Preferred / Bintang</option><option value="norm" selected>Kedai biasa</option></select></div>
+      <div><label for="rf">Rating (0–5)</label><input id="rf" type="number" step="0.1" min="0" max="5" value="4.7" inputmode="decimal"></div>
+      <div><label for="rcf">Bil. penilaian</label><input id="rcf" type="number" min="0" value="100" inputmode="numeric"></div>
+      <div><label for="sof">Bil. terjual</label><input id="sof" type="number" min="0" value="100" inputmode="numeric"></div>
+      <div><label for="agf">Umur kedai (bulan)</label><input id="agf" type="number" min="0" value="12" inputmode="numeric"></div>
+      <div><label for="snf">Nama kedai (pilihan)</label><input id="snf" placeholder="cth: AudioMY Official"></div>
+    </div>
+    <div class="grid" style="margin-top:12px;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr))">
+      <div><label for="imgf">Gambar produk (pilihan)</label><input id="imgf" type="file" accept="image/*"><div class="imgprev" id="imgPrev"></div></div>
+      <div><label for="rvf">Ulasan pembeli — satu baris setiap ulasan, mula dengan bintang 1–5 (pilihan)</label><textarea id="rvf" rows="4" placeholder="5 Barang original, penghantaran cepat&#10;3 Kotak kemek tapi berfungsi"></textarea></div>
+    </div>
+    <div class="grid" style="margin-top:8px">
+      <label class="chk"><input type="checkbox" id="phf" checked>Ada ulasan bergambar/video</label>
+      <label class="chk"><input type="checkbox" id="ref" checked>Ada pemulangan / jaminan</label>
+      <label class="chk"><input type="checkbox" id="txf">Tambah cukai jualan import 10%</label>
+    </div>
+    <div class="row"><button class="hot" id="sb">Tambah ke senarai</button><button type="button" class="ghost" id="cb" hidden>Batal</button></div>
+  </form></details>
+</div></section>
+
+<style>
+.set{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,170px),1fr));gap:12px 14px;margin-top:14px}
+.how{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,280px),1fr));gap:14px;margin-top:16px}
+.how ul{margin:0;padding-left:18px;font-size:14.5px}.how li{margin-bottom:4px}
+</style>
+<section class="band" style="padding-top:8px"><div class="wrap">
+  <details><summary>Tetapan</summary><div class="form">
+    <div class="set">
+      <div><label for="fxc">1 CNY = RM</label><input id="fxc" type="number" step="0.001" min="0" inputmode="decimal"></div>
+      <div><label for="fxu">1 USD = RM</label><input id="fxu" type="number" step="0.001" min="0" inputmode="decimal"></div>
+      <div><label for="fwd">Forwarder Taobao/PDD (RM)</label><input id="fwd" type="number" step="0.5" min="0" inputmode="decimal"></div>
+      <div><label for="mx">Hasil setiap platform</label><select id="mx"><option>5</option><option selected>8</option><option>12</option></select></div>
+      <div id="codeBox" hidden><label for="code">Kod akses</label><input id="code" type="password" autocomplete="off"></div>
+    </div>
+    <p class="note" id="fxnote">Kemas kini kadar tukaran mengikut kadar semasa.</p>
+  </div></details>
+  <details id="cara"><summary>Cara guna &amp; cara skor dikira</summary><div class="form how">
+    <div><h3 style="font-size:16px;margin-bottom:6px">Cara guna</h3><ul><li>Taip barang dan ketik nama kedai di atas untuk buka hasil carian.</li><li>PC: pasang sambungan Chrome BandingBeli, klik ikonnya pada halaman carian atau produk untuk imbas.</li><li>Telefon: dalam app Shopee/Lazada tekan Kongsi → BandingBeli, atau salin pautan dan tampal di bahagian Tambah tawaran.</li></ul></div>
+    <div><h3 style="font-size:16px;margin-bottom:6px">Mata tambah (maks 100)</h3><ul><li>Kedai Mall/Rasmi/Flagship 25 · Preferred 15 · biasa/tidak diketahui 5</li><li>Rating ≥4.8: 20 · ≥4.5: 15 · ≥4.0: 8</li><li>Penilaian ≥1000: 15 · ≥100: 10 · ≥20: 5</li><li>Terjual ≥1000: 10 · ≥100: 6</li><li>Umur kedai ≥24 bln: 10 · ≥12: 7 · ≥3 atau tidak diketahui: 3</li><li>Ulasan bergambar 5 · Pemulangan 5 · Platform 6–10</li></ul></div>
+    <div><h3 style="font-size:16px;margin-bottom:6px">Amaran</h3><ul><li>Harga &lt;50% median: −10 (pastikan barang sama &amp; tulen)</li><li>Rating ≥4.9 tapi &lt;20 penilaian: −10</li><li>Kedai &lt;3 bulan dengan jualan tinggi: −5</li><li>≥3 isyarat tiada data: paling tinggi "Berhati-hati"</li></ul><p class="note">≥70 Boleh dipercayai · 45–69 Berhati-hati · &lt;45 Berisiko</p></div>
+  </div></details>
+</div></section>
+
+<script type="module" src="app.js"></script>
+</body>
+</html>

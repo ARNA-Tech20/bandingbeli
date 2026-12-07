@@ -1,0 +1,12 @@
+{
+  "name": "bandingbeli",
+  "version": "1.0.0",
+  "private": true,
+  "description": "Banding harga Shopee, Lazada, Temu, Taobao & Pinduoduo + skor kebolehpercayaan penjual",
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "dev": "vercel dev"
+  }
+}
