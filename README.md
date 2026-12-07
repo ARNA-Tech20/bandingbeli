@@ -1,14 +1,14 @@
 # BandingBeli — percuma sepenuhnya
 
-Bandingkan harga **Shopee, Lazada, Temu, Taobao dan Pinduoduo** dalam RM (harga + pos + cukai 10% untuk barang import) dengan **skor kebolehpercayaan 0–100** untuk setiap penjual. Tiada kredit, tiada langganan, tiada kunci API diperlukan.
+Bandingkan harga **Shopee, Lazada, Temu, Taobao, Pinduoduo, TikTok Shop dan AliExpress** dalam RM (harga + pos + cukai 10% untuk barang import) dengan **skor kebolehpercayaan 0–100** untuk setiap penjual. Tiada kredit, tiada langganan, tiada kunci API diperlukan.
 
 ## Tiga cara tambah tawaran
 
 | Cara | Peranti | Platform | Bagaimana |
 |---|---|---|---|
-| **Sambungan Chrome** | PC / laptop | Kesemua 5 | Buka carian di platform → klik ikon BandingBeli → pilih produk → *Tambah ke lejar* |
-| **Kongsi pautan** | Telefon (Android) | Kesemua 5 | Dalam app Shopee/Lazada/…: *Kongsi* → pilih **BandingBeli** → borang terisi sendiri |
-| **Tampal / manual** | Mana-mana | Kesemua 5 | Tampal pautan atau teks kongsi → *Isi borang*, atau isi sendiri |
+| **Sambungan Chrome** | PC / laptop | Kesemua 7 | Buka carian di platform → klik ikon BandingBeli → pilih produk → *Tambah ke lejar* |
+| **Kongsi pautan** | Telefon (Android) | Kesemua 7 | Dalam app Shopee/Lazada/…: *Kongsi* → pilih **BandingBeli** → borang terisi sendiri |
+| **Tampal / manual** | Mana-mana | Kesemua 7 | Tampal pautan atau teks kongsi → *Isi borang*, atau isi sendiri |
 
 Sambungan membaca halaman yang **anda sendiri buka** dalam pelayar anda — sama seperti anda membacanya. Ia tidak menghantar data ke mana-mana pelayan.
 
@@ -24,7 +24,7 @@ Sambungan membaca halaman yang **anda sendiri buka** dalam pelayar anda — sama
 Guna:
 1. Buka `shopee.com.my`, cari barang, **tatal sedikit** supaya hasil dimuatkan.
 2. Klik ikon BandingBeli → senarai produk muncul → **Tambah ke lejar**.
-3. Ulang di Lazada, Temu, Taobao (`s.taobao.com`), Pinduoduo (`mobile.yangkeduo.com`).
+3. Ulang di Lazada, Temu, Taobao (`s.taobao.com`), Pinduoduo (`mobile.yangkeduo.com`), TikTok Shop dan AliExpress.
 4. **Buka lejar** → lihat cadangan, paling murah, paling dipercayai.
 
 Halaman produk tunggal juga boleh diimbas (Lazada & sesetengah kedai memberi rating penuh di situ).
@@ -33,10 +33,11 @@ Halaman produk tunggal juga boleh diimbas (Lazada & sesetengah kedai memberi rat
 
 App web perlu dihos sekali sahaja (percuma) supaya boleh dipasang di telefon:
 
-**GitHub Pages (paling mudah)**
-1. Buat repo baharu di GitHub, cth `ARNA-Tech20/bandingbeli`.
-2. Muat naik **isi folder `public/`** ke repo itu.
-3. Repo → **Settings → Pages** → Source: *Deploy from a branch* → `main` / root → Save.
+**GitHub Pages** — repo `ARNA-Tech20/bandingbeli` sudah ada dan mengandungi aliran terbit automatik (`.github/workflows/pages.yml`). Repo dibuat **peribadi**; GitHub Pages percuma perlukan repo awam:
+
+1. github.com/ARNA-Tech20/bandingbeli → **Settings → General** → bawah sekali *Danger Zone* → **Change visibility → Public**.
+2. **Settings → Pages** → *Build and deployment* → Source: **GitHub Actions**.
+3. **Actions** → *Terbit ke GitHub Pages* → **Run workflow** (atau tunggu push seterusnya).
 4. Buka `https://arna-tech20.github.io/bandingbeli/` di Chrome Android → menu ⋮ → **Add to Home screen / Install app**.
 
 Selepas dipasang, **BandingBeli muncul dalam menu Kongsi** Android. Dari app Shopee/Lazada/Temu/Taobao: *Kongsi → BandingBeli*. Nama, pautan dan harga (jika ada dalam teks kongsi) diisi sendiri; anda tambah rating/jualan jika mahu skor lebih tepat.
@@ -79,6 +80,11 @@ extension/         sambungan Chrome (MV3: activeTab, scripting, storage sahaja)
   app/             salinan app web (dibina oleh scripts/build-extension.mjs)
 api/, lib/         backend pilihan (API affiliate rasmi percuma)
 ```
+
+## Tanda produk sama & voucher
+
+- Tekan **Tanda** pada kad-kad yang menjual barang yang sama → namakan (cth "TWS Pro 5") → **Tanda sebagai produk sama**. Pilih produk itu di baris *Produk:* — cadangan, paling murah dan amaran harga dikira dalam produk itu sahaja.
+- Medan **Voucher / diskaun (RM)** dalam borang ditolak sebelum cukai 10%.
 
 ## Had
 
