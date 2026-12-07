@@ -2,6 +2,19 @@
 
 Bandingkan harga **Shopee, Lazada, Temu, Taobao, Pinduoduo, TikTok Shop dan AliExpress** dalam RM (harga + pos + cukai 10% untuk barang import) dengan **skor kebolehpercayaan 0–100** untuk setiap penjual. Tiada kredit, tiada langganan, tiada kunci API diperlukan.
 
+## Carian AUTO (PC, percuma)
+
+Pasang sambungan Chrome (langkah 1 di bawah), kemudian buka **https://arna-tech20.github.io/bandingbeli/** dan tekan **Cari**. Sambungan membuka setiap kedai di tab latar, mengimbas hasil, menutup tab, dan harga **masuk sendiri** ke senarai (±30 saat). Panel menunjukkan status setiap kedai.
+
+| Kedai | Carian auto | Nota |
+|---|---|---|
+| AliExpress | ✅ Diuji pada laman sebenar | Harga "pengguna baharu" ditanda dengan harga biasa |
+| Shopee, Lazada | ✅ jika anda sudah log masuk | Jika laman minta "sahkan anda bukan robot", buka kedai itu sekali, selesaikan, kemudian Cari semula |
+| Temu, Taobao, Pinduoduo | ✅ selepas log masuk sekali di Chrome | Tanpa log masuk laman ini terus ke halaman log masuk |
+| TikTok Shop | ❌ | Laman web TikTok tidak memaparkan produk Shop — guna **Kongsi** dari app TikTok |
+
+Telefon: Chrome Android tidak menyokong sambungan, jadi auto hanya di PC. Di telefon guna **Kongsi → BandingBeli**.
+
 ## Tiga cara tambah tawaran
 
 | Cara | Peranti | Platform | Bagaimana |

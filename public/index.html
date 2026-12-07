@@ -118,6 +118,10 @@ body.kosong .res2{display:none}
 .spt:hover{transform:translateY(-2px)}.spt b{display:block;font-size:14px}.spt small{font-size:12px;color:#d9430c;font-weight:700}
 .spt.done{border-color:#7cf29c}.spt.done small{color:#0f9a4a}
 .spi{flex:none;width:34px;height:34px;border-radius:10px;background:var(--pc);color:#fff;font-style:normal;font-weight:800;font-size:13px;display:grid;place-items:center}
+.spt.load small{color:#6e6275}.spt.load .spi{animation:pulse 1s ease-in-out infinite}.spt.wait{opacity:.7}.spt.wait small{color:#6e6275}
+.spt.fail{border-color:#ffb3a3}.spt.fail small{color:#c2370a;font-weight:600}
+@keyframes pulse{50%{transform:scale(.85);opacity:.6}}
+.spbar{height:6px;border-radius:999px;background:rgba(255,255,255,.18);margin-top:12px;overflow:hidden}.spbar i{display:block;height:100%;background:var(--tan);border-radius:999px;transition:width .4s}
 .spn{font-size:13.5px;color:#e9dcef;line-height:1.5}.spn a{color:#fff}
 #verdict{font-size:15px;font-weight:700;color:var(--mute);margin:22px 0 4px}
 .hero .pill{background:#fff;color:#c2370a;margin-top:8px}

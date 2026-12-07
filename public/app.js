@@ -98,7 +98,7 @@ const howTo = ext
   : 'Taip barang, kemudian ketik kedai untuk buka carian.';
 let backend = null;
 (async () => {
-  if (ext) { $('stat').textContent = howTo; document.body.classList.add('nobackend'); return }
+  if (ext) { $('stat').textContent = 'Tekan Cari — sambungan akan cari di semua kedai dan masukkan harga secara automatik.'; document.body.classList.add('nobackend'); return }
   try {
     const r = await fetch('api/status'); if (!r.ok) throw 0;
     const s = await r.json(); if (!s?.sources) throw 0;
@@ -107,19 +107,66 @@ let backend = null;
     backend = s; for (const k of on) $('src-' + k).textContent = 'API';
     $('codeBox').hidden = !s.needsCode;
     $('stat').textContent = `${on.map(k => P[k].name).join(', ')} dicari terus melalui API. ${howTo}`;
-  } catch { $('stat').textContent = howTo; document.body.classList.add('nobackend') }
+  } catch { $('stat').textContent = bridge ? 'Sambungan BandingBeli dikesan — tekan Cari, harga masuk automatik.' : howTo; document.body.classList.add('nobackend') }
 })();
 
-// Panel hasil carian: butang besar untuk buka carian di setiap kedai (percuma, tiada API)
+// Panel hasil carian. Dengan sambungan Chrome: carian AUTO (status setiap kedai).
+// Tanpa sambungan: butang besar untuk buka carian di setiap kedai.
 const opened = new Set();
+let auto = null; // { q, st: {platform: {state, n, err}}, done }
+let bridge = document.documentElement.dataset.bbExt || null;
+const canAuto = () => !!(ext || bridge);
+function tileState(k) {
+  const a = auto?.st?.[k];
+  if (!a) return opened.has(k) ? ['done', '✓ Sudah dibuka'] : ['', 'Buka hasil ↗'];
+  if (a.state === 'wait') return ['wait', 'Menunggu…'];
+  if (a.state === 'loading') return ['load', 'Sedang mencari…'];
+  if (a.n) return ['done', `✓ ${a.n} tawaran masuk`];
+  return ['fail', `${a.err || 'Tiada hasil'} — buka ↗`];
+}
 function showPanel(q) {
   if (!q) { $('spanel').innerHTML = ''; return }
-  const enc = encodeURIComponent(q);
-  $('spanel').innerHTML = `<div class="sp"><div class="sph"><div><b>Cari "${esc(q)}" di setiap kedai</b><span>Ketik kedai untuk buka hasil carian dalam tab baharu.</span></div><button type="button" class="ghost light" id="spX" aria-label="Tutup">✕</button></div>
-    <div class="spg">${Object.entries(P).map(([k, v]) => `<a class="spt${opened.has(k) ? ' done' : ''}" data-k="${k}" href="${esc(v.search + enc)}" target="_blank" rel="noopener" style="--pc:${COL[k]}"><i class="spi">${INI[k]}</i><span><b>${v.name}</b><small>${opened.has(k) ? '✓ Sudah dibuka' : 'Buka hasil ↗'}</small></span></a>`).join('')}</div>
-    <div class="spn"><b>Langkah seterusnya:</b> ${ext ? 'di tab kedai itu, klik ikon <b>BandingBeli</b> pada bar Chrome → <b>Tambah ke senarai</b>.' : 'di PC, klik ikon sambungan <b>BandingBeli</b> pada tab kedai itu. Di telefon, buka produk → <b>Kongsi → BandingBeli</b>, atau salin pautan dan tampal di <a href="#tambah">Tambah tawaran</a>.'} Harga akan muncul di bawah.</div></div>`;
-  $('spX').onclick = () => { $('spanel').innerHTML = ''; cfg.lastQ = ''; saveAll() };
+  const enc = encodeURIComponent(q), isAuto = auto && auto.q === q;
+  const total = isAuto ? Object.values(auto.st).reduce((t, a) => t + (a.n || 0), 0) : 0;
+  const head = isAuto
+    ? `<b>${auto.done ? `Selesai: ${total} tawaran untuk "${esc(q)}"` : `Mencari "${esc(q)}" di ${Object.keys(auto.st).length} kedai…`}</b><span>${auto.done ? 'Hasil sudah masuk ke senarai di bawah. Kedai yang gagal boleh dibuka secara manual.' : 'Sambungan BandingBeli sedang membuka kedai di tab latar. Hasil masuk sendiri — tak perlu buat apa-apa.'}</span>`
+    : `<b>Cari "${esc(q)}" di setiap kedai</b><span>Ketik kedai untuk buka hasil carian dalam tab baharu.</span>`;
+  const note = isAuto ? '' : `<div class="spn">${canAuto() ? '' : '<b>Mahu harga masuk sendiri?</b> Pasang sambungan Chrome BandingBeli di PC — selepas itu tekan Cari dan semua harga masuk automatik. '}<b>Atau:</b> di telefon, buka produk → <b>Kongsi → BandingBeli</b>, atau tampal pautan di <a href="#tambah">Tambah tawaran</a>.</div>`;
+  $('spanel').innerHTML = `<div class="sp${isAuto && !auto.done ? ' busy' : ''}"><div class="sph"><div>${head}</div><button type="button" class="ghost light" id="spX" aria-label="Tutup">✕</button></div>
+    ${isAuto && !auto.done ? '<div class="spbar"><i></i></div>' : ''}
+    <div class="spg">${Object.entries(P).map(([k, v]) => { const [cls, txt] = tileState(k); return `<a class="spt ${cls}" data-k="${k}" href="${esc(v.search + enc)}" target="_blank" rel="noopener" style="--pc:${COL[k]}"><i class="spi">${INI[k]}</i><span><b>${v.name}</b><small>${esc(txt)}</small></span></a>` }).join('')}</div>${note}</div>`;
+  if (isAuto && !auto.done) { const done = Object.values(auto.st).filter(a => a.state === 'done').length; $('spanel').querySelector('.spbar i').style.width = Math.max(6, done / Object.keys(auto.st).length * 100) + '%' }
+  $('spX').onclick = () => { if (auto && !auto.done) sendBg({ type: 'cancel' }); auto = null; $('spanel').innerHTML = ''; cfg.lastQ = ''; saveAll() };
   cfg.lastQ = q; saveAll();
+}
+
+// ── Hubungan dengan sambungan (carian auto) ──
+function sendBg(m) {
+  if (ext) chrome.runtime.sendMessage(m).catch(() => {});
+  else window.postMessage({ source: 'bb-app', ...m }, location.origin);
+}
+function onBg(m) {
+  if (m.type === 'hello') { bridge = m.version || '1'; if (!backend) $('stat').textContent = 'Sambungan BandingBeli dikesan — tekan Cari, harga masuk automatik.'; return }
+  if (!auto) return;
+  if (m.type === 'status') auto.st[m.platform] = { state: 'loading' };
+  if (m.type === 'results') {
+    const list = sanitizeOffers(m.offers || []).map(o => ({ ...o, source: 'auto' }));
+    auto.st[m.platform] = { state: 'done', n: list.length, err: m.error };
+    if (list.length) mergeOffers(list);
+  }
+  if (m.type === 'done') { auto.done = true; $('msg').textContent = `Carian auto selesai.`; }
+  showPanel(auto.q);
+}
+if (ext) chrome.runtime.onMessage.addListener(m => { if (m?.from === 'bb-bg') onBg(m) });
+window.addEventListener('message', e => { if (e.source === window && e.data?.source === 'bb-ext') onBg(e.data) });
+if (!ext) window.postMessage({ source: 'bb-app', type: 'ping' }, location.origin);
+
+function autoSearch(q) {
+  const plats = cfg.on.length ? cfg.on : Object.keys(P);
+  rows = rows.filter(o => o.source !== 'auto'); isSample = false;
+  auto = { q, st: Object.fromEntries(plats.map(p => [p, { state: 'wait' }])), done: false };
+  saveAll(); render(); showPanel(q);
+  sendBg({ type: 'search', q, platforms: plats, max: +cfg.max || 8 });
 }
 document.addEventListener('click', e => {
   const t = e.target.closest('.spt'); if (!t) return;
@@ -129,9 +176,10 @@ document.addEventListener('click', e => {
 $('sf').addEventListener('submit', async e => {
   e.preventDefault(); upLinks();
   const q = $('q').value.trim(); if (q.length < 2) { $('stat').textContent = 'Taip sekurang-kurangnya 2 huruf.'; return }
-  showPanel(q); $('q').blur();
+  if (canAuto()) autoSearch(q); else showPanel(q);
+  $('q').blur();
   setTimeout(() => $('spanel').scrollIntoView({ behavior: 'smooth', block: 'start' }), 50);
-  if (!backend) return;
+  if (!backend || canAuto()) return;
   const plats = cfg.on.filter(p => backend.sources[p]);
   $('go').disabled = true; $('stat').textContent = `Mencari "${q}"…`;
   try {
@@ -153,7 +201,7 @@ function ring(t, light) {
 }
 function media(o, big) {
   const img = safeImage(o.image);
-  return img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="ini${big ? ' big' : ''}">${INI[o.platform]}</span>`;
+  return img ? `<img src="${esc(img)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-i="${INI[o.platform]}">` : `<span class="ini${big ? ' big' : ''}">${INI[o.platform]}</span>`;
 }
 
 function render() {
@@ -202,7 +250,7 @@ function render() {
   const SORT = { harga: (a, b) => a.total - b.total, cadangan: (a, b) => a.value - b.value, skor: (a, b) => b.trust.score - a.trust.score || a.total - b.total, ulasan: (a, b) => (b.o.reviewCount ?? -1) - (a.o.reviewCount ?? -1) };
   const shown = r.rows.filter(x => filter === 'all' || (filter === 'ok' ? x.trust.level === 'ok' : x.o.platform === filter)).sort(SORT[cfg.sort] || SORT.harga);
   $('cnt').textContent = `${shown.length} daripada ${r.rows.length}`;
-  const SRC = { manual: 'manual', imbas: 'imbas', kongsi: 'kongsi', rasmi: 'API rasmi' };
+  const SRC = { manual: 'manual', imbas: 'imbas', kongsi: 'kongsi', rasmi: 'API rasmi', auto: 'auto' };
   const card = (x, best) => {
     const o = x.o, sym = o.currency === 'CNY' ? '¥' : o.currency === 'USD' ? 'US$' : 'RM ', u = safeUrl(o.url), isRec = lastRec && lastRec.o === o;
     const extra = [o.discountMyr ? `− voucher ${rm(+o.discountMyr)}` : '', o.shippingMyr ? `+ pos ${rm(o.shippingMyr)}` : '', o.taxed ? '+ cukai 10%' : ''].filter(Boolean).join(' ');
@@ -244,7 +292,7 @@ function render() {
     }).join('') || empty;
   }
   selBar();
-  for (const img of document.querySelectorAll('#tb img, #picks img')) img.addEventListener('error', () => { const box = img.parentElement; img.remove(); if (!box.querySelector('.ini')) box.insertAdjacentHTML('afterbegin', '<span class="ini big">?</span>') }, { once: true });
+  for (const img of document.querySelectorAll('#tb img, #picks img')) img.addEventListener('error', () => { const box = img.parentElement; img.remove(); if (!box.querySelector('.ini')) box.insertAdjacentHTML('afterbegin', `<span class="ini big">${esc(img.dataset.i || '')}</span>`) }, { once: true });
 }
 $('flt').addEventListener('click', e => { const f = e.target.closest('[data-f]')?.dataset.f; if (f) { filter = f; render() } });
 $('view').addEventListener('click', e => { const v = e.target.closest('[data-v]')?.dataset.v; if (v) { cfg.view = v; saveAll(); render() } });

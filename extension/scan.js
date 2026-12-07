@@ -126,15 +126,22 @@ function scanPage() {
     const tw = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
     for (let n; (n = tw.nextNode());) { const t = n.nodeValue.replace(/\s+/g, ' ').trim(); if (t) lines.push(t) }
     const img = card.querySelector('img[alt]:not([alt=""])') || card.querySelector('img');
-    const titleEl = card.querySelector('[title]');
-    const title = [a.getAttribute('title'), titleEl?.getAttribute('title'), img?.alt,
-      lines.filter(l => !PRICE.test(l) && !SOLD.test(l) && !SOLD2.test(l) && l.length > 12).sort((x, y) => y.length - x.length)[0]]
-      .find(t => t && t.trim().length > 5);
+    // Tajuk: utamakan heading & alt gambar; abaikan teks ikon/menu (cth "Report fraud item")
+    const JUNK = /report|lapor|similar|preview|add to cart|troli|wishlist|share|kongsi|more|lagi|^ad$|iklan|sponsored/i;
+    const heading = card.querySelector('h1,h2,h3,h4,[role="heading"]')?.innerText;
+    const titled = [...card.querySelectorAll('[title]')].map(e => e.getAttribute('title')).filter(t => t && t.length > 15 && !JUNK.test(t)).sort((x, y) => y.length - x.length)[0];
+    const longest = lines.filter(l => !PRICE.test(l) && !SOLD.test(l) && !SOLD2.test(l) && l.length > 12 && !JUNK.test(l)).sort((x, y) => y.length - x.length)[0];
+    const title = [heading, a.getAttribute('title'), img?.alt, titled, longest]
+      .find(t => t && t.trim().length > 5 && !JUNK.test(t.trim()));
     const rLine = lines.find(l => RATING_LINE.test(l));
     const joined = lines.join('\n');
     const rm = rLine ? rLine.match(RATING_LINE) : joined.match(RATING), rv = joined.match(REVIEWS);
     let so = null; for (const l of lines) { so = l.match(SOLD2) || (PRICE.test(l) ? null : l.match(SOLD)); if (so) break }
     const shopType = MALL[platform].test(text) ? 'mall' : PREF[platform].test(text) ? 'pref' : null;
+    // Harga khas pengguna baharu (cth AliExpress/Temu): catat harga biasa supaya tidak mengelirukan
+    const allPrices = [...text.matchAll(new RegExp(PRICE.source, 'gi'))].map(m => parseFloat(m[2].replace(/,/g, '')));
+    const promo = /new shopper|new user|pengguna baharu|welcome deal|first order|pesanan pertama/i.test(text);
+    const regular = promo && allPrices.length > 1 ? Math.max(...allPrices) : null;
     const href = abs(a.getAttribute('href'));
     add({
       platform, id: idOf(href), title: (title || '').trim().slice(0, 200), url: href,
@@ -143,6 +150,7 @@ function scanPage() {
       rating: rm ? parseFloat(rm[1]) : null,
       reviewCount: rv ? count(rv[1] || rv[2]) : null,
       sold: so ? count(so[1]) : null, shopName: null, shopType,
+      note: regular && regular > parseFloat(pm[2].replace(/,/g, '')) ? `Harga pengguna baharu sahaja — harga biasa ±${pm[1]}${regular.toFixed(2)}` : null,
     });
   }
 
