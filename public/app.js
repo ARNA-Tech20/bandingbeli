@@ -56,9 +56,12 @@ const SAMPLE = [
   if (ls.get('rows', null) == null && Array.isArray(oldRows) && oldRows.some(o => !/^s[1-5]$/.test(o.id))) { ls.set('rows', oldRows); try { ls.set('cfg', JSON.parse(localStorage.getItem('bb2-cfg')) || {}) } catch {} } }
 let rows = ls.get('rows', null), isSample = false, edit = null, filter = 'all', live = null, lastRec = null;
 const expanded = new Set(), picked = new Set();
-if (!Array.isArray(rows) || (rows.length && rows.every(o => /^s[1-5]$/.test(o.id)))) { rows = SAMPLE.map(o => ({ ...o })); isSample = true }
+// Mula kosong. Jika storan hanya mengandungi data contoh lama, buang.
+const SAMPLE_IDS = new Set(SAMPLE.map(o => o.id).concat(['s1', 's2', 's3', 's4', 's5']));
+if (!Array.isArray(rows) || (rows.length && rows.every(o => SAMPLE_IDS.has(o.id)))) rows = [];
+else rows = rows.filter(o => !SAMPLE_IDS.has(o.id) || o.source !== 'manual' || !String(o.image || '').startsWith('data:image/svg'));
 const cfg = Object.assign({ CNY: 0.605, USD: 4.2, fwd: 12, max: '8', code: '', sort: 'harga', view: 'platform', group: 'all', on: Object.keys(P) }, ls.get('cfg', {}));
-const saveAll = () => { ls.set('rows', rows); ls.set('cfg', cfg) };
+const saveAll = () => { ls.set('rows', isSample ? [] : rows); ls.set('cfg', cfg) };
 
 // Harga RM dikira di sini supaya perubahan kadar & forwarder terus memberi kesan.
 const prep = o => {
@@ -137,6 +140,7 @@ function media(o, big) {
 
 function render() {
   $('sample').hidden = !isSample;
+  if (isSample) $('sampleX').onclick = () => { rows = []; isSample = false; cfg.group = 'all'; saveAll(); render() };
   $('errs').innerHTML = live ? Object.entries(live.errors || {}).map(([k, v]) => `<li><b>${esc(P[k]?.name || k)}:</b> ${esc(v)}</li>`).join('') : '';
   const groups = [...new Set(rows.map(o => o.group).filter(Boolean))].sort();
   if (cfg.group !== 'all' && cfg.group !== '-' && !groups.includes(cfg.group)) cfg.group = 'all';
@@ -154,10 +158,19 @@ function render() {
   $('sort').value = cfg.sort;
   for (const b of document.querySelectorAll('#view button')) b.setAttribute('aria-pressed', b.dataset.v === cfg.view);
 
+  document.body.classList.toggle('kosong', !rows.length);
   if (!r.rows.length) {
-    $('picks').innerHTML = `<div class="tag hero"><div><b>Belum ada tawaran</b><span class="ti">Cari barang di atas, kongsi pautan produk, atau imbas dengan sambungan Chrome.</span></div></div>`;
-    $('cnt').textContent = ''; $('verdict').textContent = 'Senarai tawaran';
-    $('tb').innerHTML = '<div class="empty">Senarai kosong. Tambah tawaran pertama anda di bawah.</div>'; return;
+    $('picks').innerHTML = rows.length
+      ? `<div class="tag hero"><div class="hbody"><b>Tiada tawaran untuk produk ini</b><span class="ti">Pilih "Semua produk" atau tanda tawaran lain.</span></div></div>`
+      : `<div class="tag hero start"><div class="hbody"><b>Mula membanding</b>
+        <ol class="steps"><li><span>1</span><div>Taip nama barang dan tekan <strong>Cari</strong>, kemudian ketik kedai untuk buka hasil carian.</div></li>
+        <li><span>2</span><div>${ext ? 'Klik ikon BandingBeli di Chrome untuk imbas kedai-kedai di halaman itu.' : 'Di PC: imbas dengan sambungan Chrome. Di telefon: tekan <strong>Kongsi → BandingBeli</strong> pada produk, atau tampal pautan di bawah.'}</div></li>
+        <li><span>3</span><div>BandingBeli susun harga sebenar (RM) dan skor kepercayaan setiap kedai.</div></li></ol>
+        <div class="row" style="margin-top:4px"><button type="button" class="ghost light" id="demoBtn">Lihat contoh demo</button><a class="ghost light btnlink" href="#tambah">Tambah tawaran</a></div></div></div>`;
+    $('cnt').textContent = ''; $('verdict').textContent = rows.length ? '' : '';
+    $('tb').innerHTML = rows.length ? '<div class="empty">Tiada tawaran untuk tapisan ini.</div>' : '';
+    const d = $('demoBtn'); if (d) d.onclick = () => { rows = SAMPLE.map(o => ({ ...o })); isSample = true; render(); document.querySelector('.res').scrollIntoView({ behavior: 'smooth' }) };
+    return;
   }
   $('verdict').textContent = r.recommended ? `Kami bandingkan ${r.rows.length} tawaran dari ${present.length} platform` : 'Tiada tawaran yang cukup selamat — semak amaran setiap kad';
   const small = (lbl, x) => `<div class="tag mini">${x ? `<div class="mthumb" style="background:${COL[x.o.platform]}">${media(x.o)}</div><div><b>${lbl}</b><span class="pr">${rm(x.total)}</span><span class="sc">${dot(x.o.platform)}${esc(P[x.o.platform].name)} · skor ${x.trust.score}</span></div>` : `<div><b>${lbl}</b><span class="pr">—</span></div>`}</div>`;
